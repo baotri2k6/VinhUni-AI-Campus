@@ -28,7 +28,19 @@ PostgreSQL and Redis stay on the Compose network. Use the supplied credentials f
 
 ## Run locally
 
-Use Node.js 24, npm and Python 3.12.
+Use Node.js 24 and npm. Python 3.12 is recommended; the Windows setup script also supports Python 3.11.
+
+On Windows, run the setup script from the repository root in PowerShell. It creates `apps/api/.venv` and installs the API development dependencies:
+
+```powershell
+.\start.setup.ps1
+```
+
+If PowerShell prevents the script from running, use:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.setup.ps1
+```
 
 ```sh
 npm ci
@@ -36,6 +48,16 @@ npm run dev
 ```
 
 In a separate terminal, run the API.
+
+Windows PowerShell:
+
+```powershell
+cd apps\api
+.\.venv\Scripts\Activate.ps1
+uvicorn campus_api.main:app --reload
+```
+
+macOS/Linux:
 
 ```sh
 cd apps/api
