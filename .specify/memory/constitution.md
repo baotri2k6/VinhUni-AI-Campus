@@ -1,50 +1,88 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: 1.0.0 to 1.1.0
+Modified principles: Typed and Maintainable Code, Verification
+Added sections: none
+Removed sections: none
+Follow-up TODOs: none
+-->
+
+# VinhUni AI Campus Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Monorepo Boundaries
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Changes MUST stay within the current roadmap phase and follow the existing layout.
+The frontend belongs in `apps/web`, the API in `apps/api`, reusable Glass UI primitives in
+`packages/glass-ui`, database initialization and migrations in `database/`, and AI workflows
+and provider integrations in `ai/` when their roadmap phase begins.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Typed and Maintainable Code
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+The frontend MUST use TypeScript with `strict` enabled. The backend MUST use FastAPI with
+Python 3.11 or 3.12. Changes MUST reuse existing module interfaces where applicable, keep business
+rules in their owning module, and justify new dependencies or abstractions in review.
+Performance optimizations MUST cite a measurement that identifies the bottleneck and
+include a comparable result after the change.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Database Migrations
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Every feature plan MUST document its database migration impact. Features that change the
+database schema or require persistent data transformations MUST include reviewed Alembic
+migrations in `database/`. The feature plan MUST describe migration order and rollback
+or recovery, and review MUST verify the upgrade from the prior schema. Features without
+database changes MUST record that finding in the plan. Database queries MUST be parameterized.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Bilingual and Accessible Glass UI
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Every user-facing feature MUST use the Glass UI design system and ship matching English and
+Vietnamese copy for all user-visible states. Review MUST check keyboard navigation, visible
+focus, contrast, responsive layouts, and reduced motion. Dense records MUST use surfaces
+without blur.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Verification
+
+Before any new feature is complete, all commands below MUST pass. Run the npm commands from
+the repository root and the Python checks from `apps/api` under Python 3.11 or 3.12.
+
+| Scope | Required commands |
+| --- | --- |
+| Web | `npm run lint`, `npm run typecheck`, `npm test` (Vitest), `npm run build`, `npm run test:e2e` (Playwright) |
+| API | `ruff check .`, `python -m pytest` |
+
+Changes affecting Compose MUST also pass `docker compose config --quiet`. A skipped or failed
+required check MUST be reported and keeps the feature incomplete.
+
+## Security and Research Constraints
+
+- The project MUST be presented as an independent student research prototype. Use synthetic
+  fixtures and a clearly labeled logo placeholder until an official asset is verified and
+  authorized. Connections to university services require explicit authorization.
+- Secrets MUST be supplied through the environment. Templates MUST contain only sample values.
+- The API MUST validate account identity, role, and record ownership for protected operations.
+- Agent actions MUST use typed, allowlisted tools, server-side authorization, and audit records.
+  Consequential actions MUST require human confirmation. Agent tools MUST never expose arbitrary
+  SQL or allow changes to grades, credentials, roles, or permissions.
+
+## Development Workflow
+
+Use focused development branches. Feature plans MUST identify affected modules, database
+migration impact, and bilingual UI coverage. Pull requests MUST summarize behavior, link
+verification results, and report failed or skipped checks. Reviewers MUST check the migration
+and UI requirements where applicable and verify that every required check passed.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs specifications, plans, implementation, and review. Use `AGENTS.md`
+for repository working instructions and `README.md` for setup and verification commands.
+Every pull request review MUST verify compliance with the applicable principles.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Amendments MUST be proposed in a pull request that describes the rationale, affected
+principles, and any transition steps. The project maintainers MUST approve the amendment.
+Use a MAJOR version for incompatible removals or redefinitions, a MINOR version for new
+principles or materially expanded requirements, and a PATCH version for wording changes
+that preserve existing obligations. Preserve the original ratification date and update the
+amendment date when the constitution changes.
+
+**Version**: 1.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
