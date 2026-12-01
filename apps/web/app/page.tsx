@@ -4,7 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BookOpen, CalendarDays, GraduationCap, LayoutGrid, Moon, Sun, Sparkles, ArrowUpRight, Bell, X } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
 import { Button, GlassCard } from "@vinhuni/glass-ui";
-import { classes, copy, demoReply, progress, type Locale, type Theme } from "./demo";
+import { copy, demoReply, type Locale, type Theme } from "./demo";
+import type { Section, Summary } from "./auth-client";
+import { authCopy } from "./auth-ui";
+import ProtectedSession from "./protected-session";
 
 function readPreference(key: string) {
   try {
@@ -37,7 +40,11 @@ function getTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export default function Dashboard() {
+export default function DashboardPage() {
+  return <ProtectedSession<Summary> endpoint="student/summary" Content={Dashboard} />;
+}
+
+function Dashboard({ data: summary, logout, reload }: { data: Summary; logout: () => void; reload: () => void }) {
   const storedLocale = useSyncExternalStore(subscribeToPreferences, getLocale, () => "vi" as const);
   const storedTheme = useSyncExternalStore(subscribeToPreferences, getTheme, () => "light" as const);
   const [localeOverride, setLocale] = useState<Locale>();
@@ -70,6 +77,7 @@ export default function Dashboard() {
     const next = locale === "vi" ? "en" : "vi";
     savePreference("campus-locale", next);
     setLocale(next);
+    window.dispatchEvent(new Event("campus-locale"));
     setDraft("");
     setMessages([]);
   }
@@ -86,12 +94,18 @@ export default function Dashboard() {
     { label: t.schedule, id: "schedule", Icon: CalendarDays },
     { label: t.progress, id: "progress", Icon: GraduationCap },
   ];
+  const auth = authCopy[locale];
+  function sectionState<T>(section: Section<T>) {
+    return section.status === "unavailable" ? auth.unavailable : auth.empty;
+  }
+  const { credits, gpa, timetable, graduationProgress } = summary;
   const metrics = [
-    { label: t.gpa, value: progress.gpa.toLocaleString(locale), detail: "/ 4.00", Icon: GraduationCap },
-    { label: t.credits, value: progress.completed, detail: `/ ${progress.required}`, Icon: BookOpen },
-    { label: t.classes, value: classes.length, detail: "", Icon: CalendarDays },
+    { label: t.gpa, value: gpa.status === "ready" ? gpa.data.toLocaleString(locale) : sectionState(gpa), detail: gpa.status === "ready" ? "/ 4.00" : "", Icon: GraduationCap },
+    { label: t.credits, value: credits.status === "ready" ? credits.data.earned : sectionState(credits), detail: credits.status === "ready" ? `/ ${credits.data.required}` : "", Icon: BookOpen },
+    { label: t.classes, value: timetable.status === "ready" ? timetable.data.length : sectionState(timetable), detail: "", Icon: CalendarDays },
   ];
-
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+  const hasUnavailable = Object.values(summary).some((section) => section.status === "unavailable");
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip" href="#dashboard">{t.skip}</a>
@@ -116,13 +130,13 @@ export default function Dashboard() {
               <Button onClick={toggleTheme} aria-label={t.theme} aria-pressed={theme === "dark"}>
                 {theme === "light" ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
               </Button>
-              <span className="avatar" role="img" aria-label={t.student}>A</span>
+              <Button onClick={logout}>{auth.logout}</Button>
             </div>
           </header>
           <motion.section className="hero" initial={{ y: 10 }} animate={{ y: 0 }} transition={{ duration: 0.35 }}>
             <div>
               <p className="term">{t.term}</p>
-              <h1>{t.hello}</h1>
+              <h1>{t.overview}</h1>
               <p>{t.intro}</p>
               <Button variant="primary" onClick={() => dialog.current?.showModal()}>
                 <Sparkles size={18} aria-hidden="true" />{t.copilot}<ArrowUpRight size={16} aria-hidden="true" />
@@ -139,25 +153,29 @@ export default function Dashboard() {
               </GlassCard>
             ))}
           </div>
+          {hasUnavailable && <Button onClick={reload}>{auth.retry}</Button>}
           <div className="bento">
             <GlassCard id="schedule" className="schedule">
               <h2>{t.schedule}</h2>
-              <p className="muted">{t.sampleDay}</p>
-              <ul className="class-list">
-                {classes.map((item) => (
-                  <li key={item.code}>
-                    <span className="class-time">{item.time}</span>
-                    <div><strong>{item.name[locale]}</strong><small>{item.code} · {item.room}</small></div>
-                  </li>
-                ))}
-              </ul>
+              {timetable.status === "ready" ? (
+                <ul className="class-list">
+                  {timetable.data.map((item, index) => (
+                    <li key={index}>
+                      <span className="class-time">{weekday.format(new Date(Date.UTC(2026, 0, 4 + item.weekday)))} · {item.start}–{item.end}</span>
+                      <div><strong>{item.course}</strong><small>{item.location}</small></div>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p>{sectionState(timetable)}</p>}
             </GlassCard>
             <GlassCard id="progress" className="graduation">
               <h2>{t.graduation}</h2>
-              <p className="muted">{t.degree}</p>
-              <p className="progress-number">{progress.completed} <small>/ {progress.required}</small></p>
-              <progress aria-label={t.graduation} value={progress.completed} max={progress.required} />
-              <p className="muted">{progress.required - progress.completed} {t.remaining}</p>
+              {graduationProgress.status === "ready" ? (
+                <>
+                  <p className="progress-number">{graduationProgress.data.toLocaleString(locale, { maximumFractionDigits: 1 })}%</p>
+                  <progress aria-label={t.graduation} value={graduationProgress.data} max={100} />
+                </>
+              ) : <p>{sectionState(graduationProgress)}</p>}
             </GlassCard>
             <GlassCard className="announcement">
               <Bell size={22} aria-hidden="true" />

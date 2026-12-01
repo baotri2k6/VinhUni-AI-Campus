@@ -1,5 +1,16 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/student/summary", (route) => route.fulfill({
+    json: {
+      timetable: { status: "empty" },
+      gpa: { status: "ready", data: 3.42 },
+      credits: { status: "ready", data: { earned: 54, required: 120 } },
+      graduationProgress: { status: "ready", data: 45 },
+    },
+  }));
+});
+
 test("preferences survive reload and Copilot handles demo prompts", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Switch to English" }).click();
@@ -25,7 +36,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   test(`dashboard fits a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Chào An!" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tổng quan" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
