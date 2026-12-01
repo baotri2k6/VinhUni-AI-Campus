@@ -152,10 +152,10 @@ def check_credentials(request, config, engine, cache, body):
             .where(identifiers.c.canonical_value == identifier)
         ).first()
     try:
-        password_ok = hasher.verify(account.password_hash if account else dummy_hash, body.password)
+        password_ok = hasher.verify((account.password_hash if account else "") or dummy_hash, body.password)
     except (VerificationError, InvalidHashError):
         password_ok = False
-    if not account or not account.active or not password_ok:
+    if not account or not account.active or account.pending_activation or not password_ok:
         problem(401, "invalid_credentials")
     cache.delete(keys[0][0])
     sid = uuid4().hex

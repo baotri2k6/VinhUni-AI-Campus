@@ -3,6 +3,7 @@
 import { Button } from "@vinhuni/glass-ui";
 import { AuthPanel, useAuthLocale } from "./auth-ui";
 import ProtectedSession from "./protected-session";
+import StudentImport from "./student-import";
 
 function Workspace({ role, logout }: { role: "lecturer" | "admin"; logout: () => void }) {
   const { locale, toggle, t } = useAuthLocale();
@@ -10,6 +11,7 @@ function Workspace({ role, logout }: { role: "lecturer" | "admin"; logout: () =>
     <AuthPanel locale={locale} toggle={toggle}>
       <h1>{t[role]}</h1>
       <Button onClick={logout}>{t.logout}</Button>
+      {role === "admin" && <StudentImport />}
     </AuthPanel>
   );
 }

@@ -40,6 +40,7 @@ services:
       AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?Set AUTH_SIGNING_KEY in .env}
       AUTH_BROWSER_ORIGIN: ${AUTH_BROWSER_ORIGIN:-http://127.0.0.1:3000}
       AUTH_ALLOW_LOOPBACK_HTTP: ${AUTH_ALLOW_LOOPBACK_HTTP:-false}
+      DEMO_ACTIVATION_LINKS: ${DEMO_ACTIVATION_LINKS:-false}
     depends_on:
       postgres:
         condition: service_healthy

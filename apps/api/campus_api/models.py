@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Column,
@@ -13,6 +14,7 @@ from sqlalchemy import (
     Time,
     UniqueConstraint,
     Uuid,
+    false,
     func,
 )
 
@@ -24,6 +26,8 @@ accounts = Table(
     Column("email", String(320), nullable=False),
     Column("password_hash", String, nullable=False),
     Column("active", Boolean, nullable=False),
+    Column("pending_activation", Boolean, nullable=False, server_default=false()),
+    Column("student_id_display", String(64)),
     Column("role", String(8), nullable=False),
     Column("authorization_version", Integer, nullable=False),
     Column("created_at", DateTime(timezone=True), server_default=func.now(), nullable=False),
@@ -65,6 +69,27 @@ timetable = Table(
     CheckConstraint("weekday BETWEEN 1 AND 7", name="weekday_range"),
     CheckConstraint('"end" > start', name="class_time_order"),
     Index("timetable_account_day", "account_id", "weekday"),
+)
+
+
+activation_tokens = Table(
+    "activation_tokens", metadata,
+    Column("digest", String(64), primary_key=True),
+    Column("account_id", ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False),
+    Column("expires_at", BigInteger, nullable=False),
+    Column("used_at", BigInteger),
+    Column("revoked_at", BigInteger),
+    Index("activation_account", "account_id"),
+)
+
+import_audits = Table(
+    "student_import_audits", metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("admin_id", ForeignKey("accounts.id"), nullable=False),
+    Column("created_at", DateTime(timezone=True), server_default=func.now(), nullable=False),
+    Column("created", Integer, nullable=False),
+    Column("existing", Integer, nullable=False),
+    Column("rejected", Integer, nullable=False),
 )
 
 

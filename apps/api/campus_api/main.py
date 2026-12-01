@@ -6,8 +6,10 @@ from redis.exceptions import RedisError
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
+from .activation import router as activation_router
 from .auth_routes import install_auth
 from .role_routes import router as role_router
+from .student_import import router as import_router
 from .student_routes import router as student_router
 
 app = FastAPI(title="VinhUni AI Campus API", version="0.1.0")
@@ -55,3 +57,5 @@ def readiness(response: Response) -> dict[str, str]:
 install_auth(app)
 app.include_router(student_router)
 app.include_router(role_router)
+app.include_router(import_router)
+app.include_router(activation_router)

@@ -123,6 +123,14 @@ dialog[open] { display: grid; gap: 12px; grid-template-rows: auto minmax(85px, 1
 }
 
 html[data-campus-hidden] .protected-content { visibility: hidden; }
+.student-import { display: grid; gap: .75rem; margin-block-start: 1rem; padding: .75rem; min-width: 0; }
+.student-import a { text-decoration: underline; }
+.student-import input { width: 100%; min-width: 0; border: 1px solid var(--muted); border-radius: 8px; padding: .35rem; }
+.import-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.import-results { overflow: auto; max-height: 20rem; }
+.import-results table { width: 100%; }
+.import-results th, .import-results td { text-align: start; padding: .35rem; border-bottom: 1px solid var(--line); }
+.import-results button { display: flex; margin-block-start: .25rem; }
 .auth-page { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; }
 .auth-card { width: min(100%, 28rem); padding: clamp(1rem, 4vw, 2rem); }
 .auth-form-fields { display: grid; gap: .75rem; border: 0; margin: 0; padding: 0; min-inline-size: 0; }

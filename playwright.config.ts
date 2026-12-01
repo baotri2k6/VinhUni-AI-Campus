@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://127.0.0.1:3000";
+const baseURL = process.env.CAMPUS_E2E_ORIGIN ?? "http://127.0.0.1:3000";
 
 export default defineConfig({
   testDir: "tests",
@@ -10,5 +10,8 @@ export default defineConfig({
     baseURL,
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
   },
-  webServer: { command: "npm run start", url: baseURL, timeout: 60_000 },
+  webServer: {
+    command: "npm run start", url: baseURL, timeout: 60_000,
+    env: { PORT: new URL(baseURL).port || "3000" },
+  },
 });
