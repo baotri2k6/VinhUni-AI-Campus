@@ -4,7 +4,7 @@
 **/.venv
 **/__pycache__
 **/*.tsbuildinfo
-.env
-.env.*
+**/.env
+**/.env.*
 playwright-report
 test-results

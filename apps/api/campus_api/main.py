@@ -6,6 +6,10 @@ from redis.exceptions import RedisError
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
+from .auth_routes import install_auth
+from .role_routes import router as role_router
+from .student_routes import router as student_router
+
 app = FastAPI(title="VinhUni AI Campus API", version="0.1.0")
 
 database_url = os.getenv("DATABASE_URL")
@@ -46,3 +50,8 @@ def readiness(response: Response) -> dict[str, str]:
         return {"status": "ready"}
     response.status_code = 503
     return {"status": "unavailable"}
+
+
+install_auth(app)
+app.include_router(student_router)
+app.include_router(role_router)
