@@ -6,7 +6,7 @@ An independent student research prototype for academic planning at Vinh Universi
 
 The bilingual VinhUni Glass UI displays a sample timetable, GPA, credits, graduation progress and an academic notice. Theme and language preferences are stored locally. VinhUni Copilot provides scripted replies for three sample topics in the browser. Chat messages are held in memory for the current page.
 
-The FastAPI service exposes health endpoints. PostgreSQL with pgvector and Redis are available through Docker Compose. See the [architecture](docs/architecture.md) and [database design](docs/database.md).
+The FastAPI service exposes health endpoints. The Phase 3 sign-in flow uses synthetic accounts and account-linked records. PostgreSQL with pgvector and Redis are available through Docker Compose. See the [architecture](docs/architecture.md) and [database design](docs/database.md).
 
 ## Start with Docker
 
@@ -14,6 +14,7 @@ Install Docker with Compose v2. From the repository root, run
 
 ```sh
 cp .env.example .env
+# Set AUTH_SIGNING_KEY in .env to a generated random key.
 docker compose up --build --wait
 ```
 
@@ -25,6 +26,11 @@ docker compose up --build --wait
 | API readiness | http://127.0.0.1:8000/health/ready |
 
 PostgreSQL and Redis stay on the Compose network. Use the supplied credentials for local development only. Use URL-safe values in these variables because Compose interpolates them into the database URL. Stop services with `docker compose down`. The PostgreSQL volume persists across normal restarts.
+
+Phase 3 requires provisioned synthetic accounts. Generate a signing key with
+`python -c "import secrets; print(secrets.token_hex(32))"` and put it in your local `.env`.
+Compose runs the Alembic migration before starting the API. See the
+[Phase 3 quickstart](specs/001-user-auth/quickstart.md) for account provisioning and verification.
 
 ## Run locally
 
@@ -68,6 +74,11 @@ uvicorn campus_api.main:app --reload
 ```
 
 A standalone API starts without dependencies and its readiness endpoint returns 503. Set `DATABASE_URL` and `REDIS_URL` using [the API template](apps/api/.env.example) as a reference, or use Compose for a ready stack.
+
+For standalone Phase 3 development, set `CAMPUS_API_ORIGIN=http://127.0.0.1:8000` for the web
+process. Export the auth settings from the API template and run Alembic against your local
+PostgreSQL database before starting FastAPI. From the repository root with the API virtual
+environment active, run `python -m alembic -c database/alembic.ini upgrade head`.
 
 ## Verify
 

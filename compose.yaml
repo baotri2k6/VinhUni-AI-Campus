@@ -20,6 +20,16 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
+  migrate:
+    build:
+      context: .
+      dockerfile: infrastructure/api.Dockerfile
+    command: ["alembic", "-c", "database/alembic.ini", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
   api:
     build:
       context: .
@@ -27,11 +37,16 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?Set AUTH_SIGNING_KEY in .env}
+      AUTH_BROWSER_ORIGIN: ${AUTH_BROWSER_ORIGIN:-http://127.0.0.1:3000}
+      AUTH_ALLOW_LOOPBACK_HTTP: ${AUTH_ALLOW_LOOPBACK_HTTP:-false}
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -43,6 +58,8 @@ services:
     build:
       context: .
       dockerfile: infrastructure/web.Dockerfile
+    environment:
+      CAMPUS_API_ORIGIN: http://api:8000
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
